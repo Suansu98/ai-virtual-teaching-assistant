@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | EduBuddy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f9fafb;
+        }
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+        .sidebar-item {
+            transition: all 0.2s ease;
+        }
+        .sidebar-item:hover {
+            transform: translateX(5px);
+        }
+        .ai-assistant {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .assistant-bubble {
+            border-radius: 20px 20px 20px 5px;
+        }
+        .user-bubble {
+            border-radius: 20px 20px 5px 20px;
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .course-card {
+            transition: all 0.3s ease;
+        }
+        .progress-ring {
+            stroke-dasharray: 314;
+            stroke-dashoffset: 314;
+            animation: progress 1.5s ease-in-out forwards;
+        }
+        @keyframes progress {
+            to {
+                stroke-dashoffset: var(--offset);
+            }
+        }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <div class="sidebar hidden md:flex md:flex-shrink-0">
+        <div class="flex flex-col w-64 h-full bg-blue-700 text-white">
+            <div class="flex items-center justify-center h-16 px-4 border-b border-blue-600">
+                <div class="flex items-center">
+                    <i data-feather="message-circle" class="w-6 h-6 mr-2"></i>
+                    <span class="text-xl font-semibold">EduBuddy</span>
+                </div>
+            </div>
+            <div class="flex flex-col flex-grow px-4 py-4 overflow-y-auto">
+                <div class="space-y-2">
+                    <a href="#" class="sidebar-item flex items-center px-4 py-3 text-sm font-medium rounded-lg bg-blue-800 text-white">
+                        <i data-feather="home" class="w-5 h-5 mr-3"></i>
+                        Dashboard
+                    </a>
+                    <a href="#" class="sidebar-item flex items-center px-4 py-3 text-sm font-medium rounded-lg text-blue-200 hover:bg-blue-800 hover:text-white">
+                        <i data-feather="book" class="w-5 h-5 mr-3"></i>
+                        My Courses
+                    </a>
+                    <a href="#" class="sidebar-item flex items-center px-4 py-3 text-sm font-medium rounded-lg text-blue-200 hover:bg-blue-800 hover:text-white">
+                        <i data-feather="file-text" class="w-5 h-5 mr-3"></i>
+                        Assignments
+                    </a>
+                    <a href="#" class="sidebar-item flex items-center px-4 py-3 text-sm font-medium rounded-lg text-blue-200 hover:bg-blue-800 hover:text-white">
+                        <i data-feather="calendar" class="w-5 h-5 mr-3"></i>
+                        Schedule
+                    </a>
+                    <a href="#" class="sidebar-item flex items-center px-4 py-3 text-sm font-medium rounded-lg text-blue-200 hover:bg-blue-800 hover:text-white">
+                        <i data-feather="bar-chart-2" class="w-5 h-5 mr-3"></i>
+                        Progress
+                    </a>
+                    <a href="#" class="sidebar-item flex items-center px-4 py-3 text-sm font-medium rounded-lg text-blue-200 hover:bg-blue-800 hover:text-white">
+                        <i data-feather="settings" class="w-5 h-5 mr-3"></i>
+                        Settings
+                    </a>
+                </div>
+                <div class="mt-auto pb-4">
+                    <div class="px-4 py-3 text-sm text-blue-200">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <img class="h-8 w-8 rounded-full" src="http://static.photos/education/200x200/2" alt="User avatar">
+                            </div>
+                            <div class="ml-3">
+                                <p class="font-medium text-white">Alex Johnson</p>
+                                <p>Computer Science</p>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="#" class="sidebar-item flex items-center px-4 py-3 text-sm font-medium rounded-lg text-blue-200 hover:bg-blue-800 hover:text-white">
+                        <i data-feather="log-out" class="w-5 h-5 mr-3"></i>
+                        Sign out
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="flex-1 overflow-auto">
+        <!-- Mobile header -->
+        <div class="md:hidden flex items-center justify-between px-4 py-3 bg-blue-700 text-white">
+            <div class="flex items-center">
+                <button id="mobileMenuButton" class="mr-2">
+                    <i data-feather="menu" class="w-6 h-6"></i>
+                </button>
+                <span class="text-xl font-semibold">EduBuddy</span>
+            </div>
+            <div class="flex items-center">
+                <img class="h-8 w-8 rounded-full" src="http://static.photos/education/200x200/2" alt="User avatar">
+            </div>
+        </div>
+
+        <!-- Mobile sidebar (hidden by default) -->
+        <div id="mobileSidebar" class="hidden md:hidden fixed inset-0 z-40">
+            <div class="fixed inset-0 bg-gray-600 bg-opacity-75"></div>
+            <div class="relative flex flex-col w-72 max-w-xs h-full bg-blue-800">
+                <div class="flex items-center justify-between h-16 px-4 border-b border-blue-700">
+                    <span class="text-xl font-semibold text-white">Menu</span>
+                    <button id="closeMobileMenu" class="text-white">
+                        <i data-feather="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+                <div class="flex-1 overflow-y-auto py-4 px-2">
+                    <div class="space-y-1">
+                        <a href="#" class="flex items-center px-4 py-3 text-sm font-medium rounded-lg bg-blue-700 text-white">
+                            <i data-feather="home" class="w-5 h-5 mr-3"></i>
+                            Dashboard
+                        </a>
+                        <a href="#" class="flex items-center px-4 py-3 text-sm font-medium rounded-lg text-blue-200 hover:bg-blue-700 hover:text-white">
+                            <i data-feather="book" class="w-5 h-5 mr-3"></i>
+                            My Courses
+                        </a>
+                        <a href="#" class="flex items-center px-4 py-3 text-sm font-medium rounded-lg text-blue-200 hover:bg-blue-700 hover:text-white">
+                            <i data-feather="file-text" class="w-5 h-5 mr-3"></i>
+                            Assignments
+                        </a>
+                        <a href="#" class="flex items-center px-4 py-3 text-sm font-medium rounded-lg text-blue-200 hover:bg-blue-700 hover:text-white">
+                            <i data-feather="calendar" class="w-5 h-5 mr-3"></i>
+                            Schedule
+                        </a>
+                        <a href="#" class="flex items-center px-4 py-3 text-sm font-medium rounded-lg text-blue-200 hover:bg-blue-700 hover:text-white">
+                            <i data-feather="bar-chart-2" class="w-5 h-5 mr-3"></i>
+                            Progress
+                        </a>
+                        <a href="#" class="flex items-center px-4 py-3 text-sm font-medium rounded-lg text-blue-200 hover:bg-blue-700 hover:text-white">
+                            <i data-feather="settings" class="w-5 h-5 mr-3"></i>
+                            Settings
+                        </a>
+                    </div>
+                </div>
+                <div class="px-4 py-3 border-t border-blue-700">
+                    <a href="#" class="flex items-center px-4 py-3 text-sm font-medium rounded-lg text-blue-200 hover:bg-blue-700 hover:text-white">
+                        <i data-feather="log-out" class="w-5 h-5 mr-3"></i>
+                        Sign out
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard content -->
+        <div class="p-6">
+            <div class="mb-6">
+                <h1 class="text-3xl font-bold text-gray-800">Welcome back, Alex</h1>
+                <p class="text-gray-600">Here's your learning overview today</p>
+            </div>
+
+            <!-- Stats cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-blue-100 text-blue-600 mr-4">
+                            <i data-feather="book" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">Active Courses</p>
+                            <p class="text-2xl font-semibold text-gray-800">5</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4">
+                            <i data-feather="check-circle" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">Completed Assignments</p>
+                            <p class="text-2xl font-semibold text-gray-800">23</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-yellow-100 text-yellow-600 mr-4">
+                            <i data-feather="alert-circle" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">Pending Assignments</p>
+                            <p class="text-2xl font-semibold text-gray-800">4</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-purple-100 text-purple-600 mr-4">
+                            <i data-feather="award" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">Current GPA</p>
+                            <p class="text-2xl font-semibold text-gray-800">3.7</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Courses Section -->
+            <div class="mb-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold text-gray-800">My Courses</h2>
+                    <a href="#" class="text-blue-600 hover:text-blue-800 font-medium">View All</a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Course Card 1 -->
+                    <div class="course-card bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="h-32 bg-gradient-to-r from-blue-500 to-blue-600 flex items-center justify-center">
+                            <i data-feather="cpu" class="w-12 h-12 text-white"></i>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="text-xl font-bold text-gray-800">Artificial Intelligence</h3>
+                                <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">CS401</span>
+                            </div>
+                            <p class="text-gray-600 text-sm mb-4">Dr. Sarah Williams</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <i data-feather="clock" class="w-4 h-4 text-gray-500 mr-1"></i>
+                                    <span class="text-xs text-gray-500">Mon/Wed 10:00 AM</span>
+                                </div>
+                                <div class="relative w-10 h-10">
+                                    <svg class="w-full h-full" viewBox="0 0 36 36">
+                                        <circle cx="18" cy="18" r="16" fill="none" stroke="#e6e6e6" stroke-width="2"></circle>
+                                        <circle cx="18" cy="18" r="16" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" class="progress-ring" style="--offset: 60;"></circle>
+                                    </svg>
+                                    <div class="absolute inset-0 flex items-center justify-center text-xs font-bold">75%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course Card 2 -->
+                    <div class="course-card bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="h-32 bg-gradient-to-r from-purple-500 to-purple-600 flex items-center justify-center">
+                            <i data-feather="database" class="w-12 h-12 text-white"></i>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="text-xl font-bold text-gray-800">Database Systems</h3>
+                                <span class="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">CS302</span>
+                            </div>
+                            <p class="text-gray-600 text-sm mb-4">Prof. Michael Chen</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <i data-feather="clock" class="w-4 h-4 text-gray-500 mr-1"></i>
+                                    <span class="text-xs text-gray-500">Tue/Thu 1:00 PM</span>
+                                </div>
+                                <div class="relative w-10 h-10">
+                                    <svg class="w-full h-full" viewBox="0 0 36 36">
+                                        <circle cx="18" cy="18" r="16" fill="none" stroke="#e6e6e6" stroke-width="2"></circle>
+                                        <circle cx="18" cy="18" r="16" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" class="progress-ring" style="--offset: 90;"></circle>
+                                    </svg>
+                                    <div class="absolute inset-0 flex items-center justify-center text-xs font-bold">90%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course Card 3 -->
+                    <div class="course-card bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="h-32 bg-gradient-to-r from-green-500 to-green-600 flex items-center justify-center">
+                            <i data-feather="code" class="w-12 h-12 text-white"></i>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="text-xl font-bold text-gray-800">Advanced Algorithms</h3>
+                                <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">CS405</span>
+                            </div>
+                            <p class="text-gray-600 text-sm mb-4">Dr. Robert Johnson</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <i data-feather="clock" class="w-4 h-4 text-gray-500 mr-1"></i>
+                                    <span class="text-xs text-gray-500">Fri 9:00 AM</span>
+                                </div>
+                                <div class="relative w-10 h-10">
+                                    <svg class="w-full h-full" viewBox="0 0 36 36">
+                                        <circle cx="18" cy="18" r="16" fill="none" stroke="#e6e6e6" stroke-width="2"></circle>
+                                        <circle cx="18" cy="18" r="16" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" class="progress-ring" style="--offset: 120;"></circle>
+                                    </svg>
+                                    <div class="absolute inset-0 flex items-center justify-center text-xs font-bold">60%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Assistant Section -->
+            <div class="mb-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold text-gray-800">AI Learning Assistant</h2>
+                    <div class="flex space-x-2">
+                        <button class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">New Chat</button>
+                        <button class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm font-medium">History</button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <!-- Chat container -->
+                    <div class="h-96 overflow-y-auto p-4 space-y-4">
+                        <!-- AI message -->
+                        <div class="flex">
+                            <div class="flex-shrink-0 mr-3">
+                                <div class="ai-assistant bg-blue-600 text-white rounded-full w-10 h-10 flex items-center justify-center">
+                                    <i data-feather="message-square" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <div class="assistant-bubble bg-blue-100 p-4 max-w-3xl">
+                                    <p class="text-gray-800">Hi Alex! I'm ${localStorage.getItem('aiName') || 'EDDY'}, your AI learning assistant. How can I help you today? I can explain concepts, help with homework, quiz you for exams, and more!</p>
+</div>
+                                <div class="mt-2 text-xs text-gray-500">Today, 9:15 AM</div>
+                            </div>
+                        </div>
+
+                        <!-- User message -->
+                        <div class="flex justify-end">
+                            <div class="flex-1 max-w-3xl">
+                                <div class="user-bubble bg-blue-600 text-white p-4">
+                                    <p>Can you explain how binary search trees work?</p>
+                                </div>
+                                <div class="mt-2 text-xs text-gray-500 text-right">Today, 9:16 AM</div>
+                            </div>
+                            <div class="flex-shrink-0 ml-3">
+                                <img class="w-10 h-10 rounded-full" src="http://static.photos/education/200x200/2" alt="User avatar">
+                            </div>
+                        </div>
+
+                        <!-- AI message -->
+                        <div class="flex">
+                            <div class="flex-shrink-0 mr-3">
+                                <div class="ai-assistant bg-blue-600 text-white rounded-full w-10 h-10 flex items-center justify-center">
+                                    <i data-feather="message-square" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <div class="assistant-bubble bg-blue-100 p-4 max-w-3xl">
+                                    <p class="text-gray-800">Certainly! A binary search tree (BST) is a node-based binary tree where each node has at most two children. Key properties:</p>
+                                    <ul class="mt-2 ml-5 list-disc space-y-1">
+                                        <li>Left subtree contains only nodes with keys less than the node's key</li>
+                                        <li>Right subtree contains only nodes with keys greater than the node's key</li>
+                                        <li>No duplicate nodes allowed</li>
+                                        <li>Left and right subtrees must also be BSTs</li>
+                                    </ul>
+                                    <p class="mt-2">Would you like me to walk through an example or explain time complexities?</p>
+                                </div>
+                                <div class="mt-2 text-xs text-gray-500">Today, 9:17 AM</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input area -->
+                    <div class="border-t border-gray-200 p-4 bg-gray-50">
+                        <div class="flex">
+                            <input type="text" placeholder="Ask your AI assistant anything..." class="flex-1 border border-gray-300 rounded-l-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <button class="bg-blue-600 text-white px-4 py-2 rounded-r-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <i data-feather="send" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                        <div class="mt-2 text-xs text-gray-500">EDDY may produce inaccurate information. Always verify important details.</div>
+</div>
+                </div>
+            </div>
+
+            <!-- Upcoming Assignments -->
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Upcoming Assignments</h2>
+                <div class="bg-white rounded-lg shadow overflow-hidden">
+                    <div class="divide-y divide-gray-200">
+                        <div class="p-4 hover:bg-gray-50 transition-colors duration-150">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 bg-red-100 rounded-full p-2 mr-3">
+                                    <i data-feather="alert-circle" class="w-5 h-5 text-red-600"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-gray-900 truncate">AI Project Proposal</p>
+                                    <div class="flex items-center text-sm text-gray-500">
+                                        <i data-feather="calendar" class="w-4 h-4 mr-1"></i>
+                                        Due tomorrow
+                                    </div>
+                                </div>
+                                <div class="ml-4 flex-shrink-0">
+                                    <button class="text-blue-600 hover:text-blue-900 text-sm font-medium">Start</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 hover:bg-gray-50 transition-colors duration-150">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 bg-yellow-100 rounded-full p-2 mr-3">
+                                    <i data-feather="file-text" class="w-5 h-5 text-yellow-600"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-gray-900 truncate">Database Schema Design</p>
+                                    <div class="flex items-center text-sm text-gray-500">
+                                        <i data-feather="calendar" class="w-4 h-4 mr-1"></i>
+                                        Due in 3 days
+                                    </div>
+                                </div>
+                                <div class="ml-4 flex-shrink-0">
+                                    <button class="text-blue-600 hover:text-blue-900 text-sm font-medium">Continue</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 hover:bg-gray-50 transition-colors duration-150">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 bg-blue-100 rounded-full p-2 mr-3">
+                                    <i data-feather="file-text" class="w-5 h-5 text-blue-600"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-gray-900 truncate">Algorithms Problem Set</p>
+                                    <div class="flex items-center text-sm text-gray-500">
+                                        <i data-feather="calendar" class="w-4 h-4 mr-1"></i>
+                                        Due next week
+                                    </div>
+                                </div>
+                                <div class="ml-4 flex-shrink-0">
+                                    <button class="text-blue-600 hover:text-blue-900 text-sm font-medium">View</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        feather.replace();
+        
+        // Mobile menu toggle
+        document.getElementById('mobileMenuButton').addEventListener('click', function() {
+            document.getElementById('mobileSidebar').classList.remove('hidden');
+        });
+        
+        document.getElementById('closeMobileMenu').addEventListener('click', function() {
+            document.getElementById('mobileSidebar').classList.add('hidden');
+        });
+        
+        // Simple animation for the AI assistant icon
+        setInterval(() => {
+            const icon = document.querySelector('.ai-assistant');
+            icon.style.transform = 'translateY(-5px)';
+            setTimeout(() => {
+                icon.style.transform = 'translateY(0)';
+            }, 1500);
+        }, 3000);
+        
+        // Initialize progress rings animation
+        document.addEventListener('DOMContentLoaded', function() {
+            const rings = document.querySelectorAll('.progress-ring');
+            rings.forEach(ring => {
+                const circle = ring.querySelector('circle:last-child');
+                const offset = circle.style.getPropertyValue('--offset');
+                circle.style.strokeDashoffset = offset;
+            });
+        });
+    </script>
+</body>
+</html>

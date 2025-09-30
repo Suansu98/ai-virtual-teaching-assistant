@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduBuddy AI Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+        .chat-bubble {
+            animation: float 3s ease-in-out infinite, pulse 2s ease infinite;
+            background: linear-gradient(145deg, #ffffff, #e6e6ff);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.2);
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-15px) rotate(2deg); }
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(99, 102, 241, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+        .login-btn:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.15);
+        }
+        .login-btn {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #ff8a00, #e52e71, #6366f1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: gradientText 3s ease infinite;
+            background-size: 300% 100%;
+        }
+        @keyframes gradientText {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+</style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="glass-card p-8 max-w-2xl w-full text-center">
+        <div class="flex justify-center mb-6">
+            <div class="chat-bubble bg-indigo-100 p-6 rounded-full w-24 h-24 flex items-center justify-center">
+                <i data-feather="message-circle" class="text-indigo-600 w-12 h-12"></i>
+            </div>
+        </div>
+        <h1 class="text-4xl font-bold text-gray-800 mb-2">EduBuddy <span class="gradient-text">EDDY</span></h1>
+        <p class="text-gray-600 mb-8">Your personalized AI educational assistant</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <a href="login-teacher.html" class="login-btn bg-indigo-600 hover:bg-indigo-700 text-white py-4 px-6 rounded-lg font-medium flex items-center justify-center space-x-2">
+                <i data-feather="user" class="w-5 h-5"></i>
+                <span>Teacher Login</span>
+            </a>
+            <a href="login-student.html" class="login-btn bg-purple-600 hover:bg-purple-700 text-white py-4 px-6 rounded-lg font-medium flex items-center justify-center space-x-2">
+                <i data-feather="users" class="w-5 h-5"></i>
+                <span>Student Login</span>
+            </a>
+            <a href="register.html" class="login-btn bg-green-600 hover:bg-green-700 text-white py-4 px-6 rounded-lg font-medium flex items-center justify-center space-x-2">
+                <i data-feather="user-plus" class="w-5 h-5"></i>
+                <span>New User</span>
+            </a>
+</div>
+        <div class="mt-10 text-sm text-gray-500 space-y-2">
+            <p>Get your work done in no time</p>
+</div>
+        <script>
+            // Add EDDY AI name to localStorage if not already set
+            if (!localStorage.getItem('aiName')) {
+                localStorage.setItem('aiName', 'EDDY');
+            }
+            
+            // Add interactive hover effects to login buttons
+            document.querySelectorAll('.login-btn').forEach(btn => {
+                btn.addEventListener('mouseenter', () => {
+                    btn.style.transform = 'translateY(-5px) scale(1.02)';
+                });
+                btn.addEventListener('mouseleave', () => {
+                    btn.style.transform = '';
+                });
+            });
+
+            // Fetch AI name from backend if needed
+            async function fetchDefaultAIName() {
+                try {
+                    const response = await fetch('/generate_ai_names', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({theme: 'education'})
+                    });
+                    const data = await response.json();
+                    if (data.names && data.names.length > 0) {
+                        localStorage.setItem('aiName', data.names[0].name);
+                    }
+                } catch (error) {
+                    console.error('Error fetching AI name:', error);
+                }
+            }
+
+            if (!localStorage.getItem('aiName')) {
+                fetchDefaultAIName();
+            }
+        </script>
+</div>
+        <script>
+            feather.replace();
+            // Enhanced animations for interactive elements
+            document.addEventListener('DOMContentLoaded', function() {
+                const bubble = document.querySelector('.chat-bubble');
+                
+                // More dynamic bubble animation
+                setInterval(() => {
+                    bubble.style.transform = 'translateY(-15px) rotate(2deg)';
+                    setTimeout(() => {
+                        bubble.style.transform = 'translateY(0) rotate(-2deg)';
+                    }, 1500);
+                }, 3000);
+                
+                // Ripple effect on buttons
+                document.querySelectorAll('.login-btn').forEach(button => {
+                    button.addEventListener('click', function(e) {
+                        let x = e.clientX - e.target.getBoundingClientRect().left;
+                        let y = e.clientY - e.target.getBoundingClientRect().top;
+                        
+                        let ripple = document.createElement('span');
+                        ripple.className = 'ripple-effect';
+                        ripple.style.left = `${x}px`;
+                        ripple.style.top = `${y}px`;
+                        
+                        this.appendChild(ripple);
+                        
+                        setTimeout(() => {
+                            ripple.remove();
+                        }, 1000);
+                    });
+                });
+            });
+        </script>
+</body>
+</html>
